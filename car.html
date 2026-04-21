@@ -1,0 +1,115 @@
+  <!DOCTYPE html>
+<html>
+<head>
+    <title>Mini Car Game 🚗</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #333;
+        }
+        canvas {
+            display: block;
+            margin: auto;
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let car = {
+    x: 180,
+    y: 500,
+    width: 40,
+    height: 60,
+    speed: 5
+};
+
+let obstacles = [];
+let gameOver = false;
+
+// Controls
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+// Draw car
+function drawCar() {
+    ctx.fillStyle = "red";
+    ctx.fillRect(car.x, car.y, car.width, car.height);
+}
+
+// Draw obstacles
+function drawObstacles() {
+    ctx.fillStyle = "yellow";
+    obstacles.forEach(o => {
+        ctx.fillRect(o.x, o.y, o.width, o.height);
+    });
+}
+
+// Update obstacles
+function updateObstacles() {
+    obstacles.forEach(o => o.y += 4);
+
+    // Add new obstacle
+    if (Math.random() < 0.03) {
+        obstacles.push({
+            x: Math.random() * 360,
+            y: -60,
+            width: 40,
+            height: 60
+        });
+    }
+
+    // Collision
+    obstacles.forEach(o => {
+        if (
+            car.x < o.x + o.width &&
+            car.x + car.width > o.x &&
+            car.y < o.y + o.height &&
+            car.y + car.height > o.y
+        ) {
+            gameOver = true;
+        }
+    });
+}
+
+// Move car
+function moveCar() {
+    if (keys["ArrowLeft"] && car.x > 0) car.x -= car.speed;
+    if (keys["ArrowRight"] && car.x < canvas.width - car.width) car.x += car.speed;
+    if (keys["ArrowUp"] && car.y > 0) car.y -= car.speed;
+    if (keys["ArrowDown"] && car.y < canvas.height - car.height) car.y += car.speed;
+}
+
+// Game loop
+function gameLoop() {
+    if (gameOver) {
+        ctx.fillStyle = "white";
+        ctx.font = "30px Arial";
+        ctx.fillText("Game Over 😭", 110, 300);
+        return;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    moveCar();
+    updateObstacles();
+
+    drawCar();
+    drawObstacles();
+
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
